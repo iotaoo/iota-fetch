@@ -5,9 +5,9 @@ import commonjs from "rollup-plugin-commonjs";
 import resolve from "@rollup/plugin-node-resolve";
 import babel from "@rollup/plugin-babel";
 import typescript from "rollup-plugin-typescript2";
-
-// import livereload from "rollup-plugin-livereload"; // hot
-// import serve from "rollup-plugin-serve";
+// server
+import livereload from "rollup-plugin-livereload"; // hot
+import serve from "rollup-plugin-serve";
 
 const buildFile = "./lib/";
 
@@ -47,12 +47,12 @@ export default {
     }),
     typescript(/*{ plugin options }*/),
     // server
-    // livereload(),
-    // serve({
-    //   open: true,
-    //   port: 10802,
-    //   contentBase: ["", "./public"],
-    // }),
+    livereload(),
+    serve({
+      open: true,
+      port: 10802,
+      contentBase: ["", "./public"],
+    }),
   ],
   // 指出哪些模块应该视为外部模块
   external: ["lodash"],

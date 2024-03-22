@@ -1,10 +1,5 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, CreateAxiosDefaults } from "axios";
-
-interface Options {
-  requestConfig: CreateAxiosDefaults;
-  interceptorsRequest: (config: AxiosRequestConfig) => AxiosRequestConfig;
-  interceptorsResponse: (response: AxiosResponse) => AxiosResponse;
-}
+import axios, { AxiosInstance } from "axios";
+import { Options } from "./models";
 
 const createInstance = ({ requestConfig, interceptorsRequest, interceptorsResponse }: Options): AxiosInstance => {
   const instance = axios.create({ ...requestConfig });
