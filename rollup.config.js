@@ -1,10 +1,10 @@
 // rollup.config.mjs
 import json from "@rollup/plugin-json";
 // import terser from "@rollup/plugin-terser";
-import commonjs from "rollup-plugin-commonjs";
-import resolve from "@rollup/plugin-node-resolve";
 import babel from "@rollup/plugin-babel";
 import typescript from "rollup-plugin-typescript2";
+import commonjs from "rollup-plugin-commonjs";
+import { nodeResolve } from "@rollup/plugin-node-resolve";
 // server
 import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";
@@ -33,11 +33,12 @@ export default {
   ],
   plugins: [
     json(),
-    resolve({
-      // 将自定义选项传递给解析插件
-      moduleDirectories: ["node_modules"],
-    }),
+    // resolve({
+    //   // 将自定义选项传递给解析插件
+    //   moduleDirectories: ["node_modules"],
+    // }),
     commonjs(),
+    nodeResolve(),
     // babel 配置
     babel({
       runtimeHelpers: true,
@@ -50,10 +51,8 @@ export default {
     livereload(),
     serve({
       open: true,
-      port: 10802,
+      port: 10811,
       contentBase: ["", "./public"],
     }),
   ],
-  // 指出哪些模块应该视为外部模块
-  external: ["lodash"],
 };
