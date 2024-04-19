@@ -5,10 +5,9 @@ import babel from "@rollup/plugin-babel";
 import typescript from "rollup-plugin-typescript2";
 import commonjs from "rollup-plugin-commonjs";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
-// server
 import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";
-
+// to file
 const buildFile = "./lib/";
 
 export default {
@@ -33,12 +32,17 @@ export default {
   ],
   plugins: [
     json(),
+    commonjs({
+      include: ["node_modules"],
+    }),
     // resolve({
-    //   // 将自定义选项传递给解析插件
+    //   // 将模块从node_modules中解析到项目目录下
     //   moduleDirectories: ["node_modules"],
     // }),
-    commonjs(),
-    nodeResolve(),
+    nodeResolve({
+      browser: true,
+      moduleDirectories: ["node_modules"],
+    }),
     // babel 配置
     babel({
       runtimeHelpers: true,
