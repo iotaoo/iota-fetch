@@ -56,4 +56,4 @@ class RequestQueue {
 
 let requestQueue = new RequestQueue();
 
-export default requestQueue;
+export { requestQueue };

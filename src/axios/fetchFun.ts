@@ -1,6 +1,6 @@
 import { AxiosInstance, AxiosRequestConfig } from "axios";
 import { Loading, RequestConfig } from "./models";
-import requestQueue from "./requestQueue";
+import { requestQueue } from "./requestQueue";
 
 // 请求队列
 const { createKey, setQueue, hasQueue, deleteQueue } = requestQueue;

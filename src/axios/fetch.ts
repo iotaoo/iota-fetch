@@ -22,4 +22,4 @@ const createFetch = ({
   return fetch;
 };
 
-export default createFetch;
+export { createFetch };

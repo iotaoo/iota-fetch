@@ -1,3 +1,4 @@
-import createFetch from "./axios/fetch";
+import { createFetch } from "./axios/fetch";
+import { requestQueue } from "./axios/requestQueue";
 
-export { createFetch };
+export { createFetch, requestQueue };
