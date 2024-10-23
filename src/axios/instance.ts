@@ -1,10 +1,23 @@
 import axios, { AxiosInstance } from "axios";
 import { Options } from "./models";
 
-const createInstance = ({ requestConfig, interceptorsRequest, interceptorsResponse }: Options): AxiosInstance => {
+const createInstance = ({ requestConfig, requestIntercept, responseIntercept }: Options): AxiosInstance => {
   const instance = axios.create({ ...requestConfig });
-  instance.interceptors.request.use(interceptorsRequest as any);
-  instance.interceptors.response.use(interceptorsResponse);
+
+  /**
+   * 拦截器
+   */
+
+  if (requestIntercept) {
+    let { onFulfilled, onRejected } = requestIntercept();
+    instance.interceptors.request.use(onFulfilled, onRejected);
+  }
+
+  if (responseIntercept) {
+    let { onFulfilled, onRejected } = responseIntercept();
+    instance.interceptors.response.use(onFulfilled, onRejected);
+  }
+
   return instance;
 };
 

@@ -1,9 +1,24 @@
-import { AxiosRequestConfig, AxiosResponse, CreateAxiosDefaults, Method } from "axios";
+import {
+  AxiosError,
+  AxiosRequestConfig,
+  AxiosResponse,
+  CreateAxiosDefaults,
+  InternalAxiosRequestConfig,
+  Method,
+} from "axios";
 
 export interface Options {
   requestConfig: CreateAxiosDefaults;
-  interceptorsRequest: (config: AxiosRequestConfig) => AxiosRequestConfig;
-  interceptorsResponse: (response: AxiosResponse) => AxiosResponse;
+
+  requestIntercept?: () => {
+    onFulfilled: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig;
+    onRejected: (error: AxiosError) => Promise<any>;
+  };
+
+  responseIntercept?: () => {
+    onFulfilled: (response: AxiosResponse) => AxiosResponse;
+    onRejected: (error: AxiosError) => Promise<any>;
+  };
 }
 
 export type ConfigPorps = { loading?: boolean } & AxiosRequestConfig;
