@@ -12,12 +12,12 @@ export interface Options {
 
   requestIntercept?: () => {
     onFulfilled: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig;
-    onRejected: (error: AxiosError) => Promise<any>;
+    onRejected: (error: AxiosError) => Promise<AxiosError>;
   };
 
   responseIntercept?: () => {
     onFulfilled: (response: AxiosResponse) => AxiosResponse;
-    onRejected: (error: AxiosError) => Promise<any>;
+    onRejected: (error: AxiosError) => Promise<AxiosError>;
   };
 }
 
@@ -37,10 +37,10 @@ export type Loading = {
 };
 
 // fetch 返回的方法
-export type Funkey = "get" | "post" | "delete" | "put" | "patch";
+export type FuncName = "get" | "post" | "delete" | "put" | "patch";
 
-export type FetchFun = {
+export type FetchFunc = {
   <D = any, R = Record<string, any>>(url: string, data?: D, config?: ConfigPorps): Promise<R>;
 };
 
-export type FetchSturt = Record<Funkey, FetchFun>;
+export type FetchSturt = Record<FuncName, FetchFunc>;

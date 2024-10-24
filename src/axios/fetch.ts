@@ -1,6 +1,6 @@
 import fetchData from "./fetchFun";
 import createInstance from "./instance";
-import { ConfigPorps, FetchSturt, Loading, Options } from "./models";
+import { FetchFunc, FetchSturt, FuncName, Loading, Options } from "./models";
 
 const createFetch = ({
   requestConfig,
@@ -10,12 +10,16 @@ const createFetch = ({
 }: Options & { loading?: Loading }) => {
   let instance = createInstance({ requestConfig, requestIntercept, responseIntercept });
 
-  //将封装的数据分发下来
-  const fetch: FetchSturt = ["get", "post", "delete", "put", "patch"].reduce((pre, cur: any) => {
+  // 请求方法名的常量数组
+  const methodNames: FuncName[] = ["get", "post", "delete", "put", "patch"];
+
+  // 构造 fetch 对象
+  const fetch: FetchSturt = methodNames.reduce<FetchSturt>((pre, method) => {
+    // FetchFunc 类型来约束每个请求方法
+    const fetchMethod: FetchFunc = (url, data, config) => fetchData(instance, { method, url, data, config }, loading);
     return {
       ...pre,
-      [cur]: <D = any, R = Record<string, any> | any>(url: string, data?: D, config?: ConfigPorps) =>
-        fetchData<D, R>(instance, { method: cur, url, data, config }, loading) /* 请求方法体 */,
+      [method]: fetchMethod,
     };
   }, {} as FetchSturt);
 
