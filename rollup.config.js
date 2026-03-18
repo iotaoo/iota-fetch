@@ -9,6 +9,7 @@ import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";
 // to file
 const buildFile = "./lib/";
+const isWatch = process.env.ROLLUP_WATCH === "true";
 
 export default {
   input: "src/main.ts",
@@ -51,12 +52,16 @@ export default {
       babelHelpers: "bundled",
     }),
     typescript(/*{ plugin options }*/),
-    // server
-    livereload(),
-    serve({
-      open: true,
-      port: 10811,
-      contentBase: ["", "./public"],
-    }),
+    ...(isWatch
+      ? [
+          // server (仅在 watch/start 时启用)
+          livereload(),
+          serve({
+            open: true,
+            port: 10811,
+            contentBase: ["", "./public"],
+          }),
+        ]
+      : []),
   ],
 };

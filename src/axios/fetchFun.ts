@@ -2,9 +2,6 @@ import { AxiosInstance, AxiosRequestConfig } from "axios";
 import { Loading, RequestConfig } from "./models";
 import { requestQueue } from "./requestQueue";
 
-// 请求队列
-const { createKey, setQueue, hasQueue, deleteQueue } = requestQueue;
-
 const fetchData = <D, R = Record<string, any> | any>(
   instance: AxiosInstance,
   { url, method, data, config }: RequestConfig<D>,
@@ -19,8 +16,11 @@ const fetchData = <D, R = Record<string, any> | any>(
   };
 
   // 注册 请求队列
-  let key = createKey<D>(method, url, data);
-  setQueue(key, controller);
+  const key = requestQueue.createKey<D>(method, url, data);
+  if (requestQueue.hasQueue(key)) {
+    requestQueue.abortive(key);
+  }
+  requestQueue.setQueue(key, controller);
 
   if (["get", "delete"].includes(method)) {
     httpOpts = { ...httpOpts, params: data };
@@ -37,7 +37,7 @@ const fetchData = <D, R = Record<string, any> | any>(
       .catch((err) => void rejects(err))
       .finally(() => {
         // 每次请求完要对Resqueue 删除
-        hasQueue(key) && deleteQueue(key);
+        requestQueue.hasQueue(key) && requestQueue.deleteQueue(key);
         // 如果有load show 需要关闭
         config?.loading && loading?.hide();
       });

@@ -2,8 +2,20 @@
   "name": "fetch",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "type": "module",
+  "main": "./lib/bundle.cjs.js",
+  "module": "./lib/bundle.esm.js",
+  "types": "./lib/main.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/main.d.ts",
+      "import": "./lib/bundle.esm.js",
+      "require": "./lib/bundle.cjs.js"
+    }
+  },
+  "files": [
+    "lib"
+  ],
   "scripts": {
     "build": "rollup -c",
     "start": "rollup -c rollup.config.js --watch"
@@ -28,6 +40,6 @@
     "typescript": "^5.4.3"
   },
   "dependencies": {
-    "axios": "^1.6.8"
+    "axios": "^1.13.6"
   }
 }
