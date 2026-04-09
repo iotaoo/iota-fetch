@@ -3,6 +3,7 @@
   "compilerOptions": {
     /* 基础配置 */
     "target": "esnext",
+    "module": "ESNext",
     "lib": [
       "dom",
       "esnext"
@@ -15,10 +16,14 @@
     "noImplicitAny": false,
     /* 模块分析配置 */
     "baseUrl": ".",
+    "rootDir": "./src",
     "outDir": "./lib",
     "esModuleInterop": true,
-    "moduleResolution": "node",
-    "resolveJsonModule": true
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+
+    // ✅ 关闭弃用警告
+    "ignoreDeprecations": "6.0"
   },
   "include": [
     "src"

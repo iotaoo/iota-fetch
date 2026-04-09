@@ -46,7 +46,6 @@ export default {
     }),
     // babel 配置
     babel({
-      runtimeHelpers: true,
       // 只转换源代码，不运行外部依赖
       exclude: "node_modules/**",
       babelHelpers: "bundled",

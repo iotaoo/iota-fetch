@@ -1,3 +1,5 @@
+import { MD5 } from "crypto-es";
+
 class RequestQueue {
   private static instance: RequestQueue;
   private queue: Map<string, AbortController>;
@@ -14,6 +16,24 @@ class RequestQueue {
     RequestQueue.instance = this;
   }
 
+  // 私有方法，只能内部使用
+  private sortObjectKeys(obj: any): any {
+    if (typeof obj !== "object" || obj === null) return obj;
+    if (Array.isArray(obj)) {
+      return obj.map((item) => this.sortObjectKeys(item));
+    }
+    // 清洗：过滤 undefined / 函数 / 不参与接口的字段
+    const cleaned: Record<string, any> = {};
+    Object.keys(obj)
+      .sort()
+      .forEach((key) => {
+        const value = obj[key];
+        if (value === undefined || typeof value === "function") return;
+        cleaned[key] = this.sortObjectKeys(value);
+      });
+    return cleaned;
+  }
+
   // 获取队列
   public getQueue(): Map<string, AbortController> {
     return this.queue;
@@ -21,8 +41,12 @@ class RequestQueue {
 
   // 生成队列的key
   public createKey<T>(method: string, path: string, data?: T): string {
-    const params = data ? `-${JSON.stringify(data)}` : "";
-    return `${method}-${path}${params}`;
+    const base = `${method}-${path}`;
+    if (!data || Object.keys(data).length === 0) return base;
+
+    const sortedData = this.sortObjectKeys(data);
+    const str = JSON.stringify(sortedData);
+    return `${base}-${MD5(str).toString()}`;
   }
 
   //设置queue
