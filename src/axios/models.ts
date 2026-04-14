@@ -1,4 +1,4 @@
-import {
+import type {
   AxiosError,
   AxiosRequestConfig,
   AxiosResponse,

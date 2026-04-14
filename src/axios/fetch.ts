@@ -1,6 +1,6 @@
 import fetchData from "./fetchFun";
 import createInstance from "./instance";
-import { FetchFunc, FetchSturt, FuncName, Loading, Options } from "./models";
+import type { FetchFunc, FetchSturt, FuncName, Loading, Options } from "./models";
 
 const createFetch = ({
   requestConfig,

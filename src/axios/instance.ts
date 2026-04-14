@@ -1,4 +1,4 @@
-import axios, { AxiosInstance } from "axios";
+import axios, { type AxiosInstance } from "axios";
 import { Options } from "./models";
 
 const createInstance = ({ requestConfig, requestIntercept, responseIntercept }: Options): AxiosInstance => {

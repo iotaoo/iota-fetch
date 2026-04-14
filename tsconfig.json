@@ -19,11 +19,9 @@
     "rootDir": "./src",
     "outDir": "./lib",
     "esModuleInterop": true,
+    "declarationMap": true,
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
-
-    // ✅ 关闭弃用警告
-    "ignoreDeprecations": "6.0"
   },
   "include": [
     "src"

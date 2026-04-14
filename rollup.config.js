@@ -36,10 +36,6 @@ export default {
     commonjs({
       include: ["node_modules"],
     }),
-    // resolve({
-    //   // 将模块从node_modules中解析到项目目录下
-    //   moduleDirectories: ["node_modules"],
-    // }),
     nodeResolve({
       browser: true,
       moduleDirectories: ["node_modules"],
