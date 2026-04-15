@@ -1,8 +1,8 @@
-// rollup.config.mjs
+// rollup.config.js
 import json from "@rollup/plugin-json";
 // import terser from "@rollup/plugin-terser";
 import babel from "@rollup/plugin-babel";
-import typescript from "rollup-plugin-typescript2";
+import typescript from "@rollup/plugin-typescript";
 import commonjs from "rollup-plugin-commonjs";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import livereload from "rollup-plugin-livereload"; // hot
@@ -32,6 +32,9 @@ export default {
     // },
   ],
   plugins: [
+    typescript({
+      tsconfig: './tsconfig.json'
+    }),
     json(),
     commonjs({
       include: ["node_modules"],
@@ -46,7 +49,6 @@ export default {
       exclude: "node_modules/**",
       babelHelpers: "bundled",
     }),
-    typescript(/*{ plugin options }*/),
     ...(isWatch
       ? [
           // server (仅在 watch/start 时启用)
