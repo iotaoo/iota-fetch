@@ -1,5 +1,5 @@
 {
-  "name": "iota-ts-fetch",
+  "name": "iota-fetch",
   "version": "0.0.0",
   "description": "",
   "type": "module",
@@ -19,7 +19,8 @@
   ],
   "scripts": {
     "build": "rollup -c",
-    "start": "rollup -c rollup.config.js --watch"
+    "start": "rollup -c rollup.config.js --watch",
+    "release": "node script/publish.cjs"
   },
   "keywords": [],
   "author": "",

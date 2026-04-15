@@ -46,7 +46,10 @@ export default {
       exclude: "node_modules/**",
       babelHelpers: "bundled",
     }),
-    typescript(/*{ plugin options }*/),
+    typescript({
+      tsconfig: './tsconfig.json',
+      clean: true
+    }),
     ...(isWatch
       ? [
           // server (仅在 watch/start 时启用)
