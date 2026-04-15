@@ -1,8 +1,9 @@
 {
-  "name": "iota-fetch",
-  "version": "0.1.0",
+  "name": "iota-ts-fetch",
+  "version": "0.0.0",
   "description": "",
   "type": "module",
+  "packageManager": "yarn@1.22.22",
   "main": "./lib/bundle.cjs.js",
   "module": "./lib/bundle.esm.js",
   "types": "./lib/main.d.ts",
