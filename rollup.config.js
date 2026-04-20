@@ -3,7 +3,7 @@ import json from "@rollup/plugin-json";
 // import terser from "@rollup/plugin-terser";
 import babel from "@rollup/plugin-babel";
 import typescript from "@rollup/plugin-typescript";
-import commonjs from "rollup-plugin-commonjs";
+import commonjs from "@rollup/plugin-commonjs";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";

@@ -12,10 +12,29 @@
   <h1>Axios</h1>
   <hr />
   <script type="module">
-    import axios from "axios";
-    console.log(axios)
-    // import * as fetch from "../lib/bundle.esm.js"
-    // console.log(fetch)
+    import * as fetch from "../lib/bundle.esm.js"
+    const { createFetch, requestQueue } = fetch;
+
+    const theFetch = createFetch({
+      requestConfig: { baseURL: "http://127.0.0.1:10991" },
+      requestIntercept: () => ({
+        onFulfilled: (config) => {
+          config.headers.set("X-Token", "your-token");
+          return config;
+        },
+        onRejected: (error) => Promise.reject(error),
+      }),
+      responseIntercept: () => ({
+        onFulfilled: (resp) => resp,
+        onRejected: (error) => Promise.reject(error),
+      }),
+    });
+
+    theFetch.get("/api/goods").then((res) => {
+      console.log(res)
+    }).catch((err) => {
+      console.log(err)
+    })
   </script>
 </body>
 
