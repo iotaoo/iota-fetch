@@ -1,36 +1,36 @@
-# Changelog
+# 更新日志
 
-All notable changes to this project are documented in this file.
+本文件记录项目的所有重要变更。
 
 ## [0.1.2] - 2026-09-08
 
-### Added
+### 新增
 
-- Added TypeScript usage examples for response generics and `ConfigProps`.
-- Exported `ConfigProps` from the package entry point.
-- Added request-level configuration, error handling, loading, and request queue documentation.
+- 增加 TypeScript 响应泛型和 `ConfigProps` 使用示例。
+- 从包入口导出 `ConfigProps` 类型。
+- 补充请求级配置、错误处理、loading 和请求队列使用文档。
 
-### Changed
+### 变更
 
-- Replaced the misspelled `ConfigPorps` type with `ConfigProps`.
-- Upgraded `axios` to `1.20.0`.
-- Improved request queue cleanup and request-data normalization.
+- 将错误拼写的 `ConfigPorps` 类型替换为 `ConfigProps`。
+- 将 `axios` 升级至 `1.20.0`。
+- 优化请求队列清理逻辑和请求数据规范化处理。
 
 ## [0.1.1] - 2026-04-17
 
-### Changed
+### 变更
 
-- Updated the package version for the 0.1 release line.
+- 更新 `0.1` 版本线的包版本号。
 
 ## [0.1.0] - 2026-04-17
 
-### Added
+### 新增
 
-- Initial published version of the Axios-based request wrapper.
-- Unified `get`, `post`, `delete`, `put`, and `patch` request methods.
-- Request queue support with duplicate-request cancellation.
-- Request and response interceptor configuration.
-- Optional loading callbacks.
+- 首个基于 Axios 的请求封装版本。
+- 提供统一的 `get`、`post`、`delete`、`put` 和 `patch` 请求方法。
+- 支持请求队列和重复请求取消。
+- 支持请求拦截器和响应拦截器配置。
+- 支持可选的 loading 回调。
 
 [0.1.2]: https://github.com/iotaoo/itoa-fetch/commit/df47c898db83b07b6d798e72483f6c59130a46fe
 [0.1.1]: https://github.com/iotaoo/itoa-fetch/releases/tag/v0.1.1
