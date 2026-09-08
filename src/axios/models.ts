@@ -4,11 +4,11 @@ import type {
   AxiosResponse,
   CreateAxiosDefaults,
   InternalAxiosRequestConfig,
-  Method,
 } from "axios";
 
 export interface Options {
   requestConfig: CreateAxiosDefaults;
+  loading?: Loading;
 
   requestIntercept?: () => {
     onFulfilled: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig;
@@ -21,13 +21,15 @@ export interface Options {
   };
 }
 
-export type ConfigProps = AxiosRequestConfig & { loading?: boolean };
-
-export interface RequestConfig<D = any> {
-  url: string;
-  method: Method;
-  data?: D;
+/** Request-level options controlled by the wrapper are intentionally excluded. */
+export type ConfigProps = Omit<AxiosRequestConfig, "url" | "method" | "data" | "params" | "signal"> & {
   loading?: boolean;
+};
+
+export interface RequestConfig<D = unknown> {
+  url: string;
+  method: MethodName;
+  data?: D;
   config?: ConfigProps;
 }
 
@@ -36,11 +38,22 @@ export type Loading = {
   hide: () => void;
 };
 
-// fetch 返回的方法
-export type FuncName = "get" | "post" | "delete" | "put" | "patch";
+// Axios 1.20 supports these lower-case method names on a request config.
+export type MethodName =
+  | "get"
+  | "delete"
+  | "head"
+  | "options"
+  | "post"
+  | "put"
+  | "patch"
+  | "purge"
+  | "link"
+  | "unlink"
+  | "query";
 
 export type FetchFunc = {
-  <D = any, R = Record<string, any>>(url: string, data?: D, config?: ConfigProps): Promise<R>;
+  <D = unknown, R = unknown>(url: string, data?: D, config?: ConfigProps): Promise<R>;
 };
 
-export type FetchSturt = Record<FuncName, FetchFunc>;
+export type FetchStruct = Record<MethodName, FetchFunc>;

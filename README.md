@@ -1,6 +1,6 @@
 # iota-fetch
 
-一个基于 **axios** 的二次封装请求库，提供统一的 `get/post/delete/put/patch` 调用方式，并内置**请求队列**能力（可按 key 中断单个请求或中断全部请求）。支持自定义 axios 默认配置、请求/响应拦截器，以及可选的 loading 显示/隐藏钩子。
+一个基于 **axios** 的二次封装请求库，提供统一的 Axios Method 请求调用方式，并内置**请求队列**能力（可按 key 中断单个请求或中断全部请求）。支持自定义 axios 默认配置、请求/响应拦截器，以及可选的 loading 显示/隐藏钩子。
 
 [GitHub](https://github.com/iotaoo/itoa-fetch) · [问题反馈](https://github.com/iotaoo/itoa-fetch/issues) · [更新日志](./CHANGELOG.md)
 
@@ -60,7 +60,7 @@ const config: ConfigProps = {
 
 ### 请求级配置
 
-第三个参数支持 Axios 的 `AxiosRequestConfig`，会覆盖实例级配置。例如可以单独设置超时、请求头或取消信号：
+第三个参数支持收缩后的 `ConfigProps`，会覆盖实例级配置。例如可以单独设置超时或请求头：
 
 ```ts
 const result = await fetch.get("/items", { page: 1 }, {
@@ -69,13 +69,13 @@ const result = await fetch.get("/items", { page: 1 }, {
 });
 ```
 
-`config.loading` 是本封装提供的扩展字段，只控制 loading 钩子，不会被发送给 Axios adapter。请求级 `params` 和 `data` 会分别由 `get/delete` 与 `post/put/patch` 的第二个参数生成。
+`config.loading` 是本封装提供的扩展字段，只控制 loading 钩子，不会被发送给 Axios adapter。请求级 `params` 和 `data` 会分别由无请求体方法与有请求体方法的第二个参数生成。
 
 ## API
 
 ### `createFetch(options)`
 
-创建一个包含 `get/post/delete/put/patch` 的请求对象。
+创建一个包含全部 Axios Method 请求方法的请求对象。
 
 #### 参数 `options`
 
@@ -96,19 +96,38 @@ const result = await fetch.get("/items", { page: 1 }, {
 
 - **`fetch.get(url, data?, config?)`**
 - **`fetch.delete(url, data?, config?)`**
+- **`fetch.head(url, data?, config?)`**
+- **`fetch.options(url, data?, config?)`**
 - **`fetch.post(url, data?, config?)`**
 - **`fetch.put(url, data?, config?)`**
 - **`fetch.patch(url, data?, config?)`**
+- **`fetch.purge(url, data?, config?)`**
+- **`fetch.link(url, data?, config?)`**
+- **`fetch.unlink(url, data?, config?)`**
+- **`fetch.query(url, data?, config?)`**
 
 其中：
 - `url: string`
-- `data?: any`
-- `config?: AxiosRequestConfig & { loading?: boolean }`
+- `data?: unknown`
+- `config?: ConfigProps`
 
 行为规则：
-- `get/delete`：`data` 会被放到 `params`
-- `post/put/patch`：`data` 会被放到 `data`
-- 返回值：默认 `Promise<R>`，内部 `resolve(res.data)`
+- `get/delete/head/options`：`data` 会被放到 `params`
+- `post/put/patch/purge/link/unlink/query`：`data` 会被放到 `data`
+- 返回值：默认 `Promise<R>`，内部返回 `response.data`
+
+`ConfigProps` 是收缩后的请求级配置类型，不能覆盖封装管理的 `url`、`method`、`data`、`params` 和 `signal`；这些值分别由方法参数、请求方法和请求队列统一控制。
+
+例如：
+
+```ts
+await fetch.head("/items");
+await fetch.options("/items");
+await fetch.purge("/items/1", { reason: "expired" });
+await fetch.link("/items/1", { related: "/owners/1" });
+await fetch.unlink("/items/1", { related: "/owners/1" });
+await fetch.query("/items", { filter: { active: true } });
+```
 
 请求失败时会保留 Axios 原始错误对象，调用方可以使用 `axios.isAxiosError(error)` 或检查 `error.response`、`error.code`：
 

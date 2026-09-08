@@ -17,7 +17,7 @@ class RequestQueue {
   }
 
   // Canonicalize request data so equivalent objects share a queue key.
-  private sortObjectKeys(value: any, seen = new WeakSet<object>()): any {
+  private sortObjectKeys(value: unknown, seen = new WeakSet<object>()): unknown {
     if (value === null || typeof value !== "object") {
       if (typeof value === "function" || typeof value === "undefined" || typeof value === "symbol") {
         return undefined;
@@ -35,9 +35,9 @@ class RequestQueue {
       });
     }
 
-    const cleaned: Record<string, any> = {};
+    const cleaned: Record<string, unknown> = {};
     Object.keys(value).sort().forEach((key) => {
-      const normalized = this.sortObjectKeys(value[key], seen);
+      const normalized = this.sortObjectKeys((value as Record<string, unknown>)[key], seen);
       if (normalized !== undefined) cleaned[key] = normalized;
     });
     return cleaned;

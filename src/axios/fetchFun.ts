@@ -2,7 +2,7 @@ import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import type { Loading, RequestConfig } from "./models";
 import { requestQueue } from "./requestQueue";
 
-const fetchData = <D, R = Record<string, any> | any>(
+const fetchData = <D = unknown, R = unknown>(
   instance: AxiosInstance,
   { url, method, data, config }: RequestConfig<D>,
   loading?: Loading,
@@ -11,9 +11,9 @@ const fetchData = <D, R = Record<string, any> | any>(
   // `loading` belongs to this wrapper and must never reach the axios adapter.
   const { loading: showLoading, ...axiosConfig } = config ?? {};
   const httpOpts: AxiosRequestConfig = {
+    ...axiosConfig,
     url,
     method,
-    ...axiosConfig,
     signal: controller.signal,
   };
 
@@ -24,11 +24,9 @@ const fetchData = <D, R = Record<string, any> | any>(
   }
   requestQueue.setQueue(key, controller);
 
-  if (method === "get" || method === "delete") {
+  if (method === "get" || method === "delete" || method === "head" || method === "options") {
     httpOpts.params = data;
-  }
-
-  if (method === "patch" || method === "put" || method === "post") {
+  } else {
     httpOpts.data = data;
   }
 
