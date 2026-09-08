@@ -1,5 +1,5 @@
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
-import { Loading, RequestConfig } from "./models";
+import type { Loading, RequestConfig } from "./models";
 import { requestQueue } from "./requestQueue";
 
 const fetchData = <D, R = Record<string, any> | any>(
@@ -8,10 +8,12 @@ const fetchData = <D, R = Record<string, any> | any>(
   loading?: Loading,
 ): Promise<R> => {
   const controller = new AbortController();
-  let httpOpts: AxiosRequestConfig = {
+  // `loading` belongs to this wrapper and must never reach the axios adapter.
+  const { loading: showLoading, ...axiosConfig } = config ?? {};
+  const httpOpts: AxiosRequestConfig = {
     url,
     method,
-    ...config,
+    ...axiosConfig,
     signal: controller.signal,
   };
 
@@ -22,26 +24,23 @@ const fetchData = <D, R = Record<string, any> | any>(
   }
   requestQueue.setQueue(key, controller);
 
-  if (["get", "delete"].includes(method)) {
-    httpOpts = { ...httpOpts, params: data };
+  if (method === "get" || method === "delete") {
+    httpOpts.params = data;
   }
 
-  if (["patch", "put", "post"].includes(method)) {
-    httpOpts = { ...httpOpts, data };
+  if (method === "patch" || method === "put" || method === "post") {
+    httpOpts.data = data;
   }
 
-  return new Promise((resolve, rejects) => {
-    config?.loading && loading?.show();
-    instance(httpOpts)
-      .then((res) => void resolve(res.data))
-      .catch((err) => void rejects(err))
-      .finally(() => {
-        // 每次请求完要对Resqueue 删除
-        requestQueue.hasQueue(key) && requestQueue.deleteQueue(key);
-        // 如果有load show 需要关闭
-        config?.loading && loading?.hide();
-      });
-  });
+  if (showLoading && loading) loading.show();
+
+  return instance(httpOpts)
+    .then((res) => res.data as R)
+    .finally(() => {
+      // Do not remove a newer request that reused the same key.
+      requestQueue.deleteQueue(key, controller);
+      if (showLoading && loading) loading.hide();
+    });
 };
 
 export default fetchData;

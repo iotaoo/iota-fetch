@@ -31,6 +31,44 @@ const list = await fetch.get("/items", { page: 1, pageSize: 10 });
 const created = await fetch.post("/items", { name: "foo" });
 ```
 
+### TypeScript 返回值
+
+请求方法支持通过泛型声明响应数据类型。封装会自动返回 `response.data`，不需要再手动读取 Axios 响应对象：
+
+```ts
+type Item = {
+  id: string;
+  name: string;
+};
+
+const item = await fetch.get<undefined, Item>("/items/1");
+item.id;
+```
+
+请求级配置类型也可以直接从包中导入：
+
+```ts
+import type { ConfigProps } from "iota-fetch";
+
+const config: ConfigProps = {
+  timeout: 5000,
+  loading: true,
+};
+```
+
+### 请求级配置
+
+第三个参数支持 Axios 的 `AxiosRequestConfig`，会覆盖实例级配置。例如可以单独设置超时、请求头或取消信号：
+
+```ts
+const result = await fetch.get("/items", { page: 1 }, {
+  timeout: 5000,
+  headers: { "X-Trace-Id": "trace-id" },
+});
+```
+
+`config.loading` 是本封装提供的扩展字段，只控制 loading 钩子，不会被发送给 Axios adapter。请求级 `params` 和 `data` 会分别由 `get/delete` 与 `post/put/patch` 的第二个参数生成。
+
 ## API
 
 ### `createFetch(options)`
@@ -47,6 +85,8 @@ const created = await fetch.post("/items", { name: "foo" });
   - 响应拦截器工厂函数（内部会 `instance.interceptors.response.use(...)`）
 - **`loading?`**: `{ show(): void; hide(): void }`
   - 传入后可配合单次请求的 `config.loading` 控制显示/隐藏
+
+`requestConfig` 使用 Axios 的 `CreateAxiosDefaults` 类型，常用配置包括 `baseURL`、`timeout`、`headers`、`withCredentials` 和自定义 `adapter`。拦截器工厂函数会在创建实例时执行一次。
 
 #### 返回值
 
@@ -67,6 +107,24 @@ const created = await fetch.post("/items", { name: "foo" });
 - `get/delete`：`data` 会被放到 `params`
 - `post/put/patch`：`data` 会被放到 `data`
 - 返回值：默认 `Promise<R>`，内部 `resolve(res.data)`
+
+请求失败时会保留 Axios 原始错误对象，调用方可以使用 `axios.isAxiosError(error)` 或检查 `error.response`、`error.code`：
+
+```ts
+try {
+  const result = await fetch.get<undefined, Item[]>("/items");
+} catch (error) {
+  if (axios.isAxiosError(error)) {
+    console.error(error.response?.status, error.message);
+  }
+}
+```
+
+如果使用上面的错误处理示例，请额外导入 `axios`：
+
+```ts
+import axios from "axios";
+```
 
 ### 拦截器示例
 
@@ -116,9 +174,12 @@ await fetch.get("/items", { page: 1 }, { loading: true });
 ```ts
 import { requestQueue } from "iota-fetch";
 
-// 获取当前队列（Map<key, AbortController>）
+// 获取当前队列快照（ReadonlyMap<key, AbortController>）
 const q = requestQueue.getQueue();
+console.log(q.size);
 ```
+
+`getQueue()` 返回的是快照，修改这个 Map 不会改变内部队列。请求完成后会自动移除对应项。
 
 ### key 规则
 
@@ -170,6 +231,8 @@ requestQueue.removeResAll();
 
 > 注意：是否算“同一个请求”取决于 key（包含 `method/url/data` 的 JSON 字符串）。
 
+同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `requestQueue.createKey()` 获取对应 key 后手动调用 `abortive()`。
+
 ## 开发与构建
 
 ```bash
@@ -203,4 +266,3 @@ npm run release
 - **小版本**：修复 bug，向后兼容
 - **中版本**：添加新功能，向后兼容
 - **大版本**：不向后兼容的变更
-

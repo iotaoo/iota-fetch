@@ -21,14 +21,14 @@ export interface Options {
   };
 }
 
-export type ConfigPorps = { loading?: boolean } & AxiosRequestConfig;
+export type ConfigProps = AxiosRequestConfig & { loading?: boolean };
 
 export interface RequestConfig<D = any> {
   url: string;
   method: Method;
   data?: D;
   loading?: boolean;
-  config?: ConfigPorps;
+  config?: ConfigProps;
 }
 
 export type Loading = {
@@ -40,7 +40,7 @@ export type Loading = {
 export type FuncName = "get" | "post" | "delete" | "put" | "patch";
 
 export type FetchFunc = {
-  <D = any, R = Record<string, any>>(url: string, data?: D, config?: ConfigPorps): Promise<R>;
+  <D = any, R = Record<string, any>>(url: string, data?: D, config?: ConfigProps): Promise<R>;
 };
 
 export type FetchSturt = Record<FuncName, FetchFunc>;

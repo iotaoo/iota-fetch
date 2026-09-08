@@ -16,37 +16,45 @@ class RequestQueue {
     RequestQueue.instance = this;
   }
 
-  // 私有方法，只能内部使用
-  private sortObjectKeys(obj: any): any {
-    if (typeof obj !== "object" || obj === null) return obj;
-    if (Array.isArray(obj)) {
-      return obj.map((item) => this.sortObjectKeys(item));
+  // Canonicalize request data so equivalent objects share a queue key.
+  private sortObjectKeys(value: any, seen = new WeakSet<object>()): any {
+    if (value === null || typeof value !== "object") {
+      if (typeof value === "function" || typeof value === "undefined" || typeof value === "symbol") {
+        return undefined;
+      }
+      return typeof value === "bigint" ? `${value}n` : value;
     }
-    // 清洗：过滤 undefined / 函数 / 不参与接口的字段
-    const cleaned: Record<string, any> = {};
-    Object.keys(obj)
-      .sort()
-      .forEach((key) => {
-        const value = obj[key];
-        if (value === undefined || typeof value === "function") return;
-        cleaned[key] = this.sortObjectKeys(value);
+    if (seen.has(value)) return "[Circular]";
+    if (value instanceof Date) return value.toISOString();
+
+    seen.add(value);
+    if (Array.isArray(value)) {
+      return value.map((item) => {
+        const normalized = this.sortObjectKeys(item, seen);
+        return normalized === undefined ? null : normalized;
       });
+    }
+
+    const cleaned: Record<string, any> = {};
+    Object.keys(value).sort().forEach((key) => {
+      const normalized = this.sortObjectKeys(value[key], seen);
+      if (normalized !== undefined) cleaned[key] = normalized;
+    });
     return cleaned;
   }
 
   // 获取队列
-  public getQueue(): Map<string, AbortController> {
-    return this.queue;
+  public getQueue(): ReadonlyMap<string, AbortController> {
+    return new Map(this.queue);
   }
 
   // 生成队列的key
   public createKey<T>(method: string, path: string, data?: T): string {
     const base = `${method}-${path}`;
-    if (!data || Object.keys(data).length === 0) return base;
-
     const sortedData = this.sortObjectKeys(data);
+    if (sortedData === undefined) return base;
     const str = JSON.stringify(sortedData);
-    return `${base}-${MD5(str).toString()}`;
+    return str === undefined ? base : `${base}-${MD5(str).toString()}`;
   }
 
   //设置queue
@@ -55,8 +63,8 @@ class RequestQueue {
   }
 
   //删除queue
-  public deleteQueue(key: string) {
-    this.queue.delete(key);
+  public deleteQueue(key: string, controller?: AbortController) {
+    if (!controller || this.queue.get(key) === controller) this.queue.delete(key);
   }
 
   //判断包含key
