@@ -9,6 +9,8 @@ import type {
 export interface Options {
   requestConfig: CreateAxiosDefaults;
   loading?: Loading;
+  /** Automatically cancel duplicate requests and register them in requestQueue. */
+  cancelRequest?: boolean;
 
   requestIntercept?: () => {
     onFulfilled: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig;

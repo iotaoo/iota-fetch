@@ -87,8 +87,21 @@ const result = await fetch.get("/items", { page: 1 }, {
   - 响应拦截器工厂函数（内部会 `instance.interceptors.response.use(...)`）
 - **`loading?`**: `{ show(): void; hide(): void }`
   - 传入后可配合单次请求的 `config.loading` 控制显示/隐藏
+- **`cancelRequest?`**: `boolean`
+  - 是否启用请求取消和同 key 自动取消旧请求，默认值为 `true`
 
 `requestConfig` 使用 Axios 的 `CreateAxiosDefaults` 类型，常用配置包括 `baseURL`、`timeout`、`headers`、`withCredentials` 和自定义 `adapter`。拦截器工厂函数会在创建实例时执行一次。
+
+如果需要允许相同请求并发执行，可以关闭请求取消：
+
+```ts
+const fetch = createFetch({
+  requestConfig: { baseURL: "https://api.example.com" },
+  cancelRequest: false,
+});
+```
+
+关闭后不会注册请求队列，也不会自动取消旧请求；`requestQueue.abortive()` 和 `requestQueue.removeResAll()` 只会作用于启用 `cancelRequest` 创建的请求。
 
 #### 返回值
 
@@ -248,11 +261,11 @@ requestQueue.removeResAll();
 
 ### 同 key 自动取消旧请求（内置行为）
 
-当发起新请求时，如果队列里已存在同一个 key，会先取消旧请求再登记新请求（避免相同请求并发造成的覆盖与浪费）。
+当 `cancelRequest` 开启时，发起新请求如果队列里已存在同一个 key，会先取消旧请求再登记新请求（避免相同请求并发造成的覆盖与浪费）。
 
 > 注意：是否算“同一个请求”取决于 key（包含 `method/url/data` 的 JSON 字符串）。
 
-同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `requestQueue.createKey()` 获取对应 key 后手动调用 `abortive()`。
+开启 `cancelRequest` 时，同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `requestQueue.createKey()` 获取对应 key 后手动调用 `abortive()`。
 
 ## 开发与构建
 
