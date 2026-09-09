@@ -1,19 +1,10 @@
 import { MD5 } from "crypto-es";
 
-class RequestQueue {
-  private static instance: RequestQueue;
+export class RequestQueue {
   private queue: Map<string, AbortController>;
 
   constructor() {
-    // 初始化 queue
     this.queue = new Map<string, AbortController>();
-
-    // 如果已有实例，返回该实例（单例模式）
-    if (RequestQueue.instance) {
-      return RequestQueue.instance;
-    }
-
-    RequestQueue.instance = this;
   }
 
   // Canonicalize request data so equivalent objects share a queue key.
@@ -86,6 +77,6 @@ class RequestQueue {
   }
 }
 
-let requestQueue = new RequestQueue();
+const requestQueue = new RequestQueue();
 
 export { requestQueue };

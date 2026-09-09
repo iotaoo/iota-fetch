@@ -1,12 +1,13 @@
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import type { Loading, RequestConfig } from "./models";
-import { requestQueue } from "./requestQueue";
+import type { RequestQueue } from "./requestQueue";
 
 const fetchData = <D = unknown, R = unknown>(
   instance: AxiosInstance,
   { url, method, data, config }: RequestConfig<D>,
   loading?: Loading,
   cancelRequest = true,
+  requestQueue?: RequestQueue,
 ): Promise<R> => {
   const controller = cancelRequest ? new AbortController() : undefined;
   // `loading` belongs to this wrapper and must never reach the axios adapter.
@@ -19,7 +20,7 @@ const fetchData = <D = unknown, R = unknown>(
   };
 
   let key: string | undefined;
-  if (cancelRequest && controller) {
+  if (cancelRequest && controller && requestQueue) {
     // Register requests only when cancellation is enabled.
     key = requestQueue.createKey<D>(method, url, data);
     if (requestQueue.hasQueue(key)) {
@@ -36,11 +37,11 @@ const fetchData = <D = unknown, R = unknown>(
 
   if (showLoading && loading) loading.show();
 
-  return instance(httpOpts)
+  return Promise.resolve()
+    .then(() => instance(httpOpts))
     .then((res) => res.data as R)
     .finally(() => {
-      // Do not remove a newer request that reused the same key.
-      if (key && controller) requestQueue.deleteQueue(key, controller);
+      if (key && controller && requestQueue) requestQueue.deleteQueue(key, controller);
       if (showLoading && loading) loading.hide();
     });
 };

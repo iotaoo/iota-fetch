@@ -1,5 +1,5 @@
 import { createFetch } from "./axios/fetch";
-import { requestQueue } from "./axios/requestQueue";
+import { RequestQueue, requestQueue } from "./axios/requestQueue";
 export type { ConfigProps, FetchFunc, FetchStruct, MethodName } from "./axios/models";
 
-export { createFetch, requestQueue };
+export { createFetch, RequestQueue, requestQueue };

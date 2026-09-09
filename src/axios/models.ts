@@ -5,10 +5,13 @@ import type {
   CreateAxiosDefaults,
   InternalAxiosRequestConfig,
 } from "axios";
+import type { RequestQueue } from "./requestQueue";
 
 export interface Options {
   requestConfig: CreateAxiosDefaults;
   loading?: Loading;
+  /** Use a shared queue only when cross-instance cancellation is intentional. */
+  requestQueue?: RequestQueue;
   /** Automatically cancel duplicate requests and register them in requestQueue. */
   cancelRequest?: boolean;
 
@@ -58,4 +61,6 @@ export type FetchFunc = {
   <D = unknown, R = unknown>(url: string, data?: D, config?: ConfigProps): Promise<R>;
 };
 
-export type FetchStruct = Record<MethodName, FetchFunc>;
+export type FetchStruct = Record<MethodName, FetchFunc> & {
+  requestQueue: RequestQueue;
+};

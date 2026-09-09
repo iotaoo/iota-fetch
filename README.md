@@ -89,6 +89,8 @@ const result = await fetch.get("/items", { page: 1 }, {
   - 传入后可配合单次请求的 `config.loading` 控制显示/隐藏
 - **`cancelRequest?`**: `boolean`
   - 是否启用请求取消和同 key 自动取消旧请求，默认值为 `true`
+- **`requestQueue?`**: `RequestQueue`
+  - 可选的共享队列。默认每个 `createFetch` 实例使用独立队列，只有明确传入同一个队列时才会跨实例取消请求
 
 `requestConfig` 使用 Axios 的 `CreateAxiosDefaults` 类型，常用配置包括 `baseURL`、`timeout`、`headers`、`withCredentials` 和自定义 `adapter`。拦截器工厂函数会在创建实例时执行一次。
 
@@ -101,7 +103,7 @@ const fetch = createFetch({
 });
 ```
 
-关闭后不会注册请求队列，也不会自动取消旧请求；`requestQueue.abortive()` 和 `requestQueue.removeResAll()` 只会作用于启用 `cancelRequest` 创建的请求。
+关闭后不会注册请求队列，也不会自动取消旧请求；对应实例的 `fetch.requestQueue.abortive()` 和 `fetch.requestQueue.removeResAll()` 只会作用于启用 `cancelRequest` 创建的请求。
 
 #### 返回值
 
@@ -203,17 +205,27 @@ await fetch.get("/items", { page: 1 }, { loading: true });
 
 ## 请求队列与取消请求
 
-包对外导出 `requestQueue`，内部用 `AbortController` 管理请求。
+每个 `createFetch` 实例都会拥有独立的请求队列，内部用 `AbortController` 管理请求。可以通过返回对象上的 `fetch.requestQueue` 获取当前实例队列：
 
 ```ts
-import { requestQueue } from "iota-fetch";
-
 // 获取当前队列快照（ReadonlyMap<key, AbortController>）
-const q = requestQueue.getQueue();
+const q = fetch.requestQueue.getQueue();
 console.log(q.size);
 ```
 
 `getQueue()` 返回的是快照，修改这个 Map 不会改变内部队列。请求完成后会自动移除对应项。
+
+如果业务确实需要多个实例共享取消流程，可以显式传入同一个 `RequestQueue`：
+
+```ts
+import { createFetch, RequestQueue } from "iota-fetch";
+
+const sharedQueue = new RequestQueue();
+const userFetch = createFetch({ requestConfig: { baseURL: "/user" }, requestQueue: sharedQueue });
+const orderFetch = createFetch({ requestConfig: { baseURL: "/order" }, requestQueue: sharedQueue });
+```
+
+包仍然导出 `requestQueue` 作为独立的共享队列实例，但它不会自动接管新建 `fetch` 实例的请求。
 
 ### key 规则
 
@@ -235,14 +247,14 @@ key 默认由以下规则生成：
 你也可以手动生成：
 
 ```ts
-const key = requestQueue.createKey("get", "/items", { page: 1 });
+const key = fetch.requestQueue.createKey("get", "/items", { page: 1 });
 ```
 
 示例：
 ```ts
 // 以下两个请求会生成相同的 key
-const key1 = requestQueue.createKey("get", "/items", { page: 1, size: 10 });
-const key2 = requestQueue.createKey("get", "/items", { size: 10, page: 1 });
+const key1 = fetch.requestQueue.createKey("get", "/items", { page: 1, size: 10 });
+const key2 = fetch.requestQueue.createKey("get", "/items", { size: 10, page: 1 });
 
 // 输出示例："get-/items-5f4dcc3b5aa765d61d8327deb882cf99"
 ```
@@ -250,13 +262,13 @@ const key2 = requestQueue.createKey("get", "/items", { size: 10, page: 1 });
 ### 中断单个请求
 
 ```ts
-requestQueue.abortive(key);
+fetch.requestQueue.abortive(key);
 ```
 
 ### 中断所有请求
 
 ```ts
-requestQueue.removeResAll();
+fetch.requestQueue.removeResAll();
 ```
 
 ### 同 key 自动取消旧请求（内置行为）
@@ -265,7 +277,7 @@ requestQueue.removeResAll();
 
 > 注意：是否算“同一个请求”取决于 key（包含 `method/url/data` 的 JSON 字符串）。
 
-开启 `cancelRequest` 时，同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `requestQueue.createKey()` 获取对应 key 后手动调用 `abortive()`。
+开启 `cancelRequest` 时，同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `fetch.requestQueue.createKey()` 获取对应 key 后手动调用 `fetch.requestQueue.abortive()`。
 
 ## 开发与构建
 
