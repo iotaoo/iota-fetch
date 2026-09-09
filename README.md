@@ -203,6 +203,31 @@ const fetch = createFetch({
 await fetch.get("/items", { page: 1 }, { loading: true });
 ```
 
+### Loading 并发计数建议
+
+封装层会为每个启用 `config.loading` 的请求调用一次 `show()`，并在请求成功、失败或取消后调用一次 `hide()`。建议在 loading 组件内部维护并发计数：只有第一个请求开始时显示 loading，所有请求结束后再隐藏 loading。
+
+```ts
+let activeRequests = 0;
+
+const loading = {
+  show() {
+    activeRequests += 1;
+    if (activeRequests === 1) {
+      openLoading();
+    }
+  },
+  hide() {
+    activeRequests = Math.max(0, activeRequests - 1);
+    if (activeRequests === 0) {
+      closeLoading();
+    }
+  },
+};
+```
+
+`openLoading` 和 `closeLoading` 替换为业务组件实际的显示/隐藏方法即可。计数逻辑应放在 loading 组件中，不建议在每个请求调用处重复维护；这样多个并发请求、请求失败和请求取消都能保持正确的 loading 状态。
+
 ## 请求队列与取消请求
 
 每个 `createFetch` 实例都会拥有独立的请求队列，内部用 `AbortController` 管理请求。可以通过返回对象上的 `fetch.requestQueue` 获取当前实例队列：
