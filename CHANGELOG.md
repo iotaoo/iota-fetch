@@ -4,15 +4,32 @@
 
 ## 未发布
 
+## [0.2.0] - 2026-09-09
+
 ### 新增
 
+- 支持 Axios 的全部请求方法，包括 `head`、`options`、`purge`、`link`、`unlink` 和 `query`。
 - 增加 `cancelRequest` 配置，可由调用方决定是否启用请求取消和同 key 自动取消。
 - 每个 `createFetch` 实例默认使用独立请求队列，也支持显式传入共享队列。
+
+### 变更
+
+- 收窄请求配置类型，并从包入口导出 `FetchFunc`、`FetchStruct` 和 `MethodName` 类型。
 
 ### 修复
 
 - 确保 loading 钩子或 Axios 同步异常不会导致请求队列残留。
 - 防止 loading 隐藏钩子异常覆盖原始请求结果。
+
+### 文档
+
+- 补充 loading 的设计说明和相关用法。
+
+## [0.1.3] - 2026-09-08
+
+### 变更
+
+- 更新 `0.1` 版本线的包版本号。
 
 ## [0.1.2] - 2026-09-08
 
@@ -44,6 +61,8 @@
 - 支持请求拦截器和响应拦截器配置。
 - 支持可选的 loading 回调。
 
+[0.2.0]: https://github.com/iotaoo/itoa-fetch/releases/tag/v0.2.0
+[0.1.3]: https://github.com/iotaoo/itoa-fetch/releases/tag/v0.1.3
 [0.1.2]: https://github.com/iotaoo/itoa-fetch/commit/df47c898db83b07b6d798e72483f6c59130a46fe
 [0.1.1]: https://github.com/iotaoo/itoa-fetch/releases/tag/v0.1.1
 [0.1.0]: https://github.com/iotaoo/itoa-fetch/releases/tag/v0.1.0
