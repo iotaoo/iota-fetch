@@ -12,6 +12,7 @@
 
 ### 变更
 
+- 增加 `npm run build:test` 测试构建，将未压缩、内含依赖并带 source map 的 CJS/ESM 产物输出到 `dist/`；正式发布构建仍输出轻量产物到 `lib/`。
 - 将 Axios 依赖从 `1.20.0` 升级至 `1.22.0`。
 - 精简发布包：将 Axios 和 `crypto-es` 外置为运行时依赖，压缩发布 bundle，并移除发布包中的 source map 和示例声明文件。
 - 将 CommonJS 产物改为 `.cjs` 扩展名，确保在 `"type": "module"` 包中可通过 `require` 加载。

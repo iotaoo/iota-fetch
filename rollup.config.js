@@ -8,31 +8,35 @@ import { nodeResolve } from "@rollup/plugin-node-resolve";
 import livereload from "rollup-plugin-livereload"; // hot
 import serve from "rollup-plugin-serve";
 // to file
-const buildFile = "./lib/";
+const isTestBuild = process.env.BUILD_TARGET === "test";
 const isWatch = process.env.ROLLUP_WATCH === "true";
+const outputDir = isTestBuild ? "./dist/" : "./lib/";
+const includeSourceMaps = isTestBuild || isWatch;
 
 export default {
   input: "src/main.ts",
-  external: ["axios", "crypto-es"],
+  external: isTestBuild ? [] : ["axios", "crypto-es"],
   output: [
     {
-      file: buildFile + "bundle.cjs",
+      file: outputDir + "bundle.cjs",
       format: "cjs",
-      sourcemap: isWatch,
-      plugins: isWatch ? [] : [terser()],
+      sourcemap: includeSourceMaps,
+      plugins: includeSourceMaps ? [] : [terser()],
     },
     {
       format: "es",
-      file: "lib/bundle.esm.js",
-      sourcemap: isWatch,
-      plugins: isWatch ? [] : [terser()],
+      file: outputDir + "bundle.esm.js",
+      sourcemap: includeSourceMaps,
+      plugins: includeSourceMaps ? [] : [terser()],
     },
   ],
   plugins: [
     typescript({
       tsconfig: "./tsconfig.json",
       compilerOptions: {
-        sourceMap: isWatch,
+        sourceMap: includeSourceMaps,
+        declaration: !isTestBuild,
+        outDir: outputDir,
       },
     }),
     json(),

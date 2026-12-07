@@ -349,6 +349,9 @@ fetch.requestQueue.removeResAll();
 # 构建产物到 lib/（CJS + ESM + d.ts）
 npm run build
 
+# 构建测试产物到 dist/（未压缩、包含依赖和 source map）
+npm run build:test
+
 # 开发模式（watch + 本地静态服务 + livereload）
 npm run start
 
@@ -357,9 +360,15 @@ npm run release
 ```
 
 构建输出（默认）：
-- `lib/bundle.cjs.js`
+- `lib/bundle.cjs`
 - `lib/bundle.esm.js`
 - `lib/main.d.ts`
+
+测试构建输出：
+- `dist/bundle.cjs` 和 `dist/bundle.cjs.map`
+- `dist/bundle.esm.js` 和 `dist/bundle.esm.js.map`
+
+`npm run build:test` 仅用于本地测试，不包含在 npm 发布文件中；正式发布仍使用 `npm run build` 生成轻量的 `lib/` 产物。
 
 ## 发布流程
 

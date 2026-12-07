@@ -30,6 +30,7 @@
   ],
   "scripts": {
     "build": "rollup -c",
+    "build:test": "rollup -c --environment BUILD_TARGET:test",
     "start": "rollup -c rollup.config.js --watch",
     "release": "node script/publish.cjs"
   },
