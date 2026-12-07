@@ -4,6 +4,20 @@
 
 ## 未发布
 
+### 新增
+
+- 为全部 11 种请求方法增加安全调用版本：`safeGet`、`safeDelete`、`safeHead`、`safeOptions`、`safePost`、`safePut`、`safePatch`、`safePurge`、`safeLink`、`safeUnlink` 和 `safeQuery`。
+- 安全方法复用原请求方法的参数、拦截器、loading、请求队列和取消逻辑；成功返回 `[null, response.data]`，失败返回 `[error, undefined]`。
+- 导出 `SafeFetchFunc`、`SafeFetchMethods` 和 `SafeFetchResult` 类型，便于 API 模块声明安全请求的返回值。
+
+### 变更
+
+- 非 `Error` 类型的请求异常会被包装为 `Error`，原始异常保存在 `cause` 中；原有请求方法的 reject 行为不变。
+
+### 文档
+
+- 补充在 API 模块中选择安全请求方法，并在页面、钩子或事件处理中 `await` 解构结果的示例。
+
 ## [0.2.0] - 2026-09-09
 
 ### 新增

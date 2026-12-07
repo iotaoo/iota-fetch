@@ -121,6 +121,44 @@ const fetch = createFetch({
 - **`fetch.unlink(url, data?, config?)`**
 - **`fetch.query(url, data?, config?)`**
 
+以上每个请求方法都有对应的安全调用版本：`safeGet`、`safeDelete`、`safeHead`、`safeOptions`、`safePost`、`safePut`、`safePatch`、`safePurge`、`safeLink`、`safeUnlink` 和 `safeQuery`。它们接受相同参数，但会将请求结果转换为 `[error, data]`，不会因请求失败而 reject：
+
+实际项目中可以在 API 文件中选择安全请求方法，让 API 函数直接返回 tuple：
+
+```ts
+// 从项目的请求实例模块导入已配置的 fetch
+import fetch from "./fetch";
+import type { SafeFetchResult } from "iota-fetch";
+
+type ChartConfigParams = { id: string; title: string };
+type ResponseConfig = { success: boolean };
+
+export const editChartConfig = (
+  params: ChartConfigParams,
+): Promise<SafeFetchResult<ResponseConfig>> => {
+  return fetch.safePut<ChartConfigParams, ResponseConfig>(
+    "api/BiChartConfig",
+    params,
+    { loading: true },
+  );
+};
+```
+
+页面、钩子或事件处理函数只调用 API 函数并解构结果：
+
+```ts
+const [error, data] = await editChartConfig(params);
+
+if (error !== null) {
+  console.error("Request failed:", error);
+  return;
+}
+
+console.log(data);
+```
+
+安全方法成功时返回 `[null, response.data]`，失败时返回 `[error, undefined]`。`error` 类型为 `Error`；如果底层抛出的值不是 `Error`，安全方法会将其包装为 `Error`，原始值保存在 `error.cause` 中。原有 `fetch.put()` 等方法保持不变，失败时仍会 reject。由于 API 函数返回的是 Promise，调用处需要使用 `await` 后再解构。
+
 其中：
 - `url: string`
 - `data?: unknown`
@@ -130,6 +168,7 @@ const fetch = createFetch({
 - `get/delete/head/options`：`data` 会被放到 `params`
 - `post/put/patch/purge/link/unlink/query`：`data` 会被放到 `data`
 - 返回值：默认 `Promise<R>`，内部返回 `response.data`
+- 安全调用方法返回 `Promise<SafeFetchResult<R>>`
 
 `ConfigProps` 是收缩后的请求级配置类型，不能覆盖封装管理的 `url`、`method`、`data`、`params` 和 `signal`；这些值分别由方法参数、请求方法和请求队列统一控制。
 

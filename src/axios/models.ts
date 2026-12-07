@@ -61,6 +61,21 @@ export type FetchFunc = {
   <D = unknown, R = unknown>(url: string, data?: D, config?: ConfigProps): Promise<R>;
 };
 
-export type FetchStruct = Record<MethodName, FetchFunc> & {
-  requestQueue: RequestQueue;
+export type SafeFetchResult<R> = [error: null, data: R] | [error: Error, data: undefined];
+
+export type SafeFetchFunc = {
+  <D = unknown, R = unknown>(
+    url: string,
+    data?: D,
+    config?: ConfigProps,
+  ): Promise<SafeFetchResult<R>>;
 };
+
+export type SafeFetchMethods = {
+  [M in MethodName as `safe${Capitalize<M>}`]: SafeFetchFunc;
+};
+
+export type FetchStruct = Record<MethodName, FetchFunc> &
+  SafeFetchMethods & {
+    requestQueue: RequestQueue;
+  };

@@ -1,7 +1,25 @@
 import fetchData from "./fetchFun";
 import createInstance from "./instance";
 import { RequestQueue } from "./requestQueue";
-import type { FetchFunc, FetchStruct, MethodName, Options } from "./models";
+import type {
+  ConfigProps,
+  FetchFunc,
+  FetchStruct,
+  MethodName,
+  Options,
+  SafeFetchFunc,
+  SafeFetchMethods,
+  SafeFetchResult,
+} from "./models";
+
+const wrapCatch = async <R>(request: () => Promise<R>): Promise<SafeFetchResult<R>> => {
+  try {
+    return [null, await request()];
+  } catch (error: unknown) {
+    const requestError = error instanceof Error ? error : new Error("Request failed", { cause: error });
+    return [requestError, undefined];
+  }
+};
 
 const createFetch = ({
   requestConfig,
@@ -29,12 +47,19 @@ const createFetch = ({
 
   // 构造 fetch 对象
   const fetch: FetchStruct = methodNames.reduce<FetchStruct>((pre, method) => {
-    // FetchFunc 类型来约束每个请求方法
     const fetchMethod: FetchFunc = (url, data, config) =>
       fetchData(instance, { method, url, data, config }, loading, cancelRequest, requestQueue);
+    const safeFetchMethod: SafeFetchFunc = <D = unknown, R = unknown>(
+      url: string,
+      data?: D,
+      config?: ConfigProps,
+    ) => wrapCatch(() => fetchMethod<D, R>(url, data, config));
+    const safeMethodName = `safe${method[0].toUpperCase()}${method.slice(1)}` as keyof SafeFetchMethods;
+
     return {
       ...pre,
       [method]: fetchMethod,
+      [safeMethodName]: safeFetchMethod,
     };
   }, {} as FetchStruct);
 
