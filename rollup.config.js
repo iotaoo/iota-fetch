@@ -1,6 +1,6 @@
 // rollup.config.js
 import json from "@rollup/plugin-json";
-// import terser from "@rollup/plugin-terser";
+import terser from "@rollup/plugin-terser";
 import babel from "@rollup/plugin-babel";
 import typescript from "@rollup/plugin-typescript";
 import commonjs from "@rollup/plugin-commonjs";
@@ -13,27 +13,27 @@ const isWatch = process.env.ROLLUP_WATCH === "true";
 
 export default {
   input: "src/main.ts",
+  external: ["axios", "crypto-es"],
   output: [
     {
-      file: buildFile + "bundle.cjs.js",
+      file: buildFile + "bundle.cjs",
       format: "cjs",
-      sourcemap: true,
+      sourcemap: isWatch,
+      plugins: isWatch ? [] : [terser()],
     },
     {
       format: "es",
       file: "lib/bundle.esm.js",
-      sourcemap: true,
+      sourcemap: isWatch,
+      plugins: isWatch ? [] : [terser()],
     },
-    // {
-    //   file: buildFile + "bundle.min.js",
-    //   format: "iife",
-    //   name: "version",
-    //   plugins: [terser()],
-    // },
   ],
   plugins: [
     typescript({
-      tsconfig: './tsconfig.json'
+      tsconfig: "./tsconfig.json",
+      compilerOptions: {
+        sourceMap: isWatch,
+      },
     }),
     json(),
     commonjs({

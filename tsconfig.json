@@ -19,11 +19,14 @@
     "rootDir": "./src",
     "outDir": "./lib",
     "esModuleInterop": true,
-    "declarationMap": true,
+    "declarationMap": false,
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/example"
   ]
 }

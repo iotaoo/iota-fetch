@@ -12,18 +12,21 @@
   },
   "type": "module",
   "packageManager": "yarn@1.22.22",
-  "main": "./lib/bundle.cjs.js",
+  "main": "./lib/bundle.cjs",
   "module": "./lib/bundle.esm.js",
   "types": "./lib/main.d.ts",
   "exports": {
     ".": {
       "types": "./lib/main.d.ts",
       "import": "./lib/bundle.esm.js",
-      "require": "./lib/bundle.cjs.js"
+      "require": "./lib/bundle.cjs"
     }
   },
   "files": [
-    "lib"
+    "lib/bundle.cjs",
+    "lib/bundle.esm.js",
+    "lib/main.d.ts",
+    "lib/axios/*.d.ts"
   ],
   "scripts": {
     "build": "rollup -c",
