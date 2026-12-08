@@ -69,7 +69,12 @@ const result = await fetch.get("/items", { page: 1 }, {
 });
 ```
 
-`config.loading` 是本封装提供的扩展字段，只控制 loading 钩子，不会被发送给 Axios adapter。请求级 `params` 和 `data` 会分别由无请求体方法与有请求体方法的第二个参数生成。
+`config.loading` 和 `config.cancelScope` 是本封装提供的扩展字段，不会被发送给 Axios adapter。`loading` 只控制 loading 钩子；`cancelScope` 用于区分自动取消请求的调用方。相同 scope 下，相同方法、URL 和数据仍会互相取消；不同 scope 不会互相取消。scope 应使用稳定的调用方标识，不要使用每次请求都变化的时间戳。请求级 `params` 和 `data` 会分别由无请求体方法与有请求体方法的第二个参数生成。
+
+```ts
+// 同一个组件实例内仍会对相同请求去重；其他调用方使用不同 scope 即可隔离
+await fetch.get("/items", { page: 1 }, { cancelScope: `widget:${widgetId}` });
+```
 
 ## API
 
@@ -296,12 +301,19 @@ const orderFetch = createFetch({ requestConfig: { baseURL: "/order" }, requestQu
 key 默认由以下规则生成：
 
 1. 基础部分：`method + "-" + url`
-2. 数据部分：如果存在 `data`，则对其进行以下处理：
+2. 如果设置了 `config.cancelScope`，追加该 scope 的 MD5 值；未设置时保持原有 key 格式
+3. 数据部分：如果存在 `data`，则对其进行以下处理：
    - 递归排序对象键
    - 清洗数据（过滤 `undefined` 和函数）
    - 将处理后的数据转换为 JSON 字符串
    - 使用 MD5 生成哈希值
-3. 最终 key：`基础部分 + "-" + MD5哈希值`
+4. 如果存在 `data`，最终 key 为 `基础部分 + "-" + MD5哈希值`；否则直接使用基础部分
+
+`cancelScope` 只参与前端请求队列 key，不会加入请求参数或请求体。需要手动生成带 scope 的 key 时，可将它作为 `createKey` 的第四个参数：
+
+```ts
+const key = fetch.requestQueue.createKey("get", "/items", { page: 1 }, `widget:${widgetId}`);
+```
 
 这样处理的好处是：
 - 相同的请求参数（无论顺序如何）会生成相同的 key
@@ -339,9 +351,9 @@ fetch.requestQueue.removeResAll();
 
 当 `cancelRequest` 开启时，发起新请求如果队列里已存在同一个 key，会先取消旧请求再登记新请求（避免相同请求并发造成的覆盖与浪费）。
 
-> 注意：是否算“同一个请求”取决于 key（包含 `method/url/data` 的 JSON 字符串）。
+> 注意：是否算“同一个请求”取决于 key（包含 `method/url/data`，以及可选的 `cancelScope`）。
 
-开启 `cancelRequest` 时，同 key 的新请求会自动取消旧请求。若需要保留两个相同 URL 但参数不同的请求，请确保第二个参数不同；也可以通过 `fetch.requestQueue.createKey()` 获取对应 key 后手动调用 `fetch.requestQueue.abortive()`。
+开启 `cancelRequest` 时，同 key 的新请求会自动取消旧请求。若相同方法、URL 和数据来自不同调用方并需要并发保留，请为调用方设置不同的稳定 `cancelScope`；相同 scope 内仍会自动取消旧请求。也可以通过 `fetch.requestQueue.createKey()` 获取对应 key 后手动调用 `fetch.requestQueue.abortive()`。
 
 ## 开发与构建
 

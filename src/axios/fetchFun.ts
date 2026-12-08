@@ -10,8 +10,8 @@ const fetchData = <D = unknown, R = unknown>(
   requestQueue?: RequestQueue,
 ): Promise<R> => {
   const controller = cancelRequest ? new AbortController() : undefined;
-  // `loading` belongs to this wrapper and must never reach the axios adapter.
-  const { loading: showLoading, ...axiosConfig } = config ?? {};
+  // Wrapper-only options must never reach the Axios adapter.
+  const { loading: showLoading, cancelScope, ...axiosConfig } = config ?? {};
   const httpOpts: AxiosRequestConfig = {
     ...axiosConfig,
     url,
@@ -22,7 +22,7 @@ const fetchData = <D = unknown, R = unknown>(
   let key: string | undefined;
   if (cancelRequest && controller && requestQueue) {
     // Register requests only when cancellation is enabled.
-    key = requestQueue.createKey<D>(method, url, data);
+    key = requestQueue.createKey<D>(method, url, data, cancelScope);
     if (requestQueue.hasQueue(key)) {
       requestQueue.abortive(key);
     }

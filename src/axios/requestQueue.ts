@@ -8,30 +8,34 @@ export class RequestQueue {
   }
 
   // Canonicalize request data so equivalent objects share a queue key.
-  private sortObjectKeys(value: unknown, seen = new WeakSet<object>()): unknown {
+  private sortObjectKeys(value: unknown, stack = new WeakSet<object>()): unknown {
     if (value === null || typeof value !== "object") {
       if (typeof value === "function" || typeof value === "undefined" || typeof value === "symbol") {
         return undefined;
       }
       return typeof value === "bigint" ? `${value}n` : value;
     }
-    if (seen.has(value)) return "[Circular]";
+    if (stack.has(value)) return "[Circular]";
     if (value instanceof Date) return value.toISOString();
 
-    seen.add(value);
-    if (Array.isArray(value)) {
-      return value.map((item) => {
-        const normalized = this.sortObjectKeys(item, seen);
-        return normalized === undefined ? null : normalized;
-      });
-    }
+    stack.add(value);
+    try {
+      if (Array.isArray(value)) {
+        return value.map((item) => {
+          const normalized = this.sortObjectKeys(item, stack);
+          return normalized === undefined ? null : normalized;
+        });
+      }
 
-    const cleaned: Record<string, unknown> = {};
-    Object.keys(value).sort().forEach((key) => {
-      const normalized = this.sortObjectKeys((value as Record<string, unknown>)[key], seen);
-      if (normalized !== undefined) cleaned[key] = normalized;
-    });
-    return cleaned;
+      const cleaned: Record<string, unknown> = {};
+      Object.keys(value).sort().forEach((key) => {
+        const normalized = this.sortObjectKeys((value as Record<string, unknown>)[key], stack);
+        if (normalized !== undefined) cleaned[key] = normalized;
+      });
+      return cleaned;
+    } finally {
+      stack.delete(value);
+    }
   }
 
   // 获取队列
@@ -40,8 +44,9 @@ export class RequestQueue {
   }
 
   // 生成队列的key
-  public createKey<T>(method: string, path: string, data?: T): string {
-    const base = `${method}-${path}`;
+  public createKey<T>(method: string, path: string, data?: T, cancelScope?: string): string {
+    const scopeKey = cancelScope === undefined ? "" : `-scope-${MD5(cancelScope).toString()}`;
+    const base = `${method}-${path}${scopeKey}`;
     const sortedData = this.sortObjectKeys(data);
     if (sortedData === undefined) return base;
     const str = JSON.stringify(sortedData);

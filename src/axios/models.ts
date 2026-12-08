@@ -29,6 +29,7 @@ export interface Options {
 /** Request-level options controlled by the wrapper are intentionally excluded. */
 export type ConfigProps = Omit<AxiosRequestConfig, "url" | "method" | "data" | "params" | "signal"> & {
   loading?: boolean;
+  cancelScope?: string;
 };
 
 export interface RequestConfig<D = unknown> {

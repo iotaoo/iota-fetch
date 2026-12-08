@@ -6,6 +6,7 @@
 
 ### 新增
 
+- 请求级配置支持 `cancelScope`，可区分调用方的自动取消范围，且不会发送给 Axios。
 - 为全部 11 种请求方法增加安全调用版本：`safeGet`、`safeDelete`、`safeHead`、`safeOptions`、`safePost`、`safePut`、`safePatch`、`safePurge`、`safeLink`、`safeUnlink` 和 `safeQuery`。
 - 安全方法复用原请求方法的参数、拦截器、loading、请求队列和取消逻辑；成功返回 `[null, response.data]`，失败返回 `[error, undefined]`。
 - 导出 `SafeFetchFunc`、`SafeFetchMethods` 和 `SafeFetchResult` 类型，便于 API 模块声明安全请求的返回值。
